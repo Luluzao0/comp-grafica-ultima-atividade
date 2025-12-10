@@ -1,0 +1,34 @@
+PS C:\Users\GUILHERME\Documents\comp-grafica-ultima-atividade\us3s1> C:/Users/GUILHERME/Documents/comp-grafica-ultima-atividade/.venv/Scripts/python.exe ray_casting.py
+============================================================
+SIMULAÇÃO DE RAY CASTING EM 2D
+============================================================
+
+--- Configuração da Cena ---
+Centro de Projeção (CA): [0 0]
+Ponto de Observação (P): [3 3]
+
+Triângulo 1 (vértices):
+[[1 3]
+ [2 5]
+ [3 3]]
+
+Triângulo 2 (vértices):
+[[2 2]
+ [3 4]
+ [4 2]]
+
+--- Verificação de Interseções ---
+Triângulo 1: Não intersectado
+Triângulo 2: Intersectado
+  Ponto de interseção: [2.03030303 2.03030303]
+  Distância de CA: 2.8713
+
+--- Determinação de Visibilidade (Oclusão) ---
+Triângulo visível: Triângulo 2
+Ponto de interseção mais próximo: [2.03030303 2.03030303]
+
+--- Renderizando Cena ---
+
+============================================================
+Simulação concluída! Imagem salva em 'ray_casting_result.png'
+============================================================

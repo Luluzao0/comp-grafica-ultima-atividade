@@ -1,0 +1,49 @@
+PS C:\Users\GUILHERME\Documents\comp-grafica-ultima-atividade\us3s2> C:/Users/GUILHERME/Documents/comp-grafica-ultima-atividade/.venv/Scripts/python.exe visualizacao_phong.py
+************************************************************
+ATIVIDADE: VISUALIZAÇÃO EM PYTHON
+Modelo de Iluminação de Phong e Tonalização
+************************************************************
+============================================================
+PARTE I: MODELO DE ILUMINAÇÃO DE PHONG
+============================================================
+Imagem salva: phong_superficie_plana.png
+
+Parâmetros utilizados:
+  Normal: [0 0 1]
+  Direção da luz: [1 1 1]
+  Direção do observador: [0 0 1]
+
+--- Variação do Shininess ---
+Imagem salva: phong_shininess_comparacao.png
+
+--- Variação da Direção da Luz ---
+Imagem salva: phong_luz_comparacao.png
+
+============================================================
+PARTE II: TONALIZAÇÃO CONSTANTE VS INTERPOLADA
+============================================================
+
+Cores calculadas nos vértices:
+  Vértice 0: RGB = [0.65739123 0.65739123 0.65739123]
+  Vértice 1: RGB = [0.65739123 0.65739123 0.65739123]
+  Vértice 2: RGB = [0.65739123 0.65739123 0.65739123]
+
+Cor constante (média): RGB = [0.65739123 0.65739123 0.65739123]
+
+Imagem salva: tonalizacao_comparacao.png
+
+--- Variação dos Parâmetros de Iluminação ---
+Imagem salva: parametros_iluminacao.png
+
+--- Múltiplos Polígonos ---
+Imagem salva: multiplos_poligonos.png
+
+============================================================
+DESAFIO EXTRA: TEXTURA SOBRE POLÍGONO
+============================================================
+Imagem salva: textura_iluminada.png
+
+************************************************************
+ATIVIDADE CONCLUÍDA!
+Todas as imagens foram salvas no diretório atual.
+************************************************************
