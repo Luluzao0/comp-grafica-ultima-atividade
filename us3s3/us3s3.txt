@@ -1,0 +1,275 @@
+Atividade Prática: Animação com OpenGL no Google Colab 
+Objetivo 
+Implementar uma animação 3D com OpenGL (via VisPy), aplicando iluminação 
+local estilo Phong e variar parâmetros de material ao longo do tempo. O resultado 
+será um vídeo/GIF gerado inteiramente no Colab, sem janelas interativas, usando 
+renderização offscreen. 
+Situação problema: vinheta de um logotipo com brilho variável 
+• Um estúdio precisa de uma vinheta curta de um “logotipo-cubo” que gira e 
+muda de aparência, como se passasse de fosco para brilhante. 
+• As diretrizes pedem:  
+o Rotação contínua do cubo em torno do eixo Y. 
+o Iluminação local com componentes ambiente, difusa e especular 
+(modelo de Phong). 
+o Variação temporal do expoente especular s e do coeficiente ks para 
+simular transição de material. 
+o Renderização dos quadros e geração de um GIF final para revisão da 
+equipe. 
+Você deve construir essa animação “do zero” usando OpenGL, com shaders que 
+implementam Phong, integrando o pipeline de visualização e salvando os frames. 
+O que você vai praticar 
+• Fundamentos da animação gráfica: sequência de quadros e transformações 
+geométricas ao longo do tempo. 
+• Iluminação local: componentes ambiente, difusa e especular do modelo de 
+Phong, como visto em aula. 
+• Tonalização: controle dos parâmetros ks (coeficiente especular) e s 
+(expoente especular) e sua influência perceptual. 
+• Pipeline com OpenGL: geometria, buffers, shaders, câmera, luz, material, 
+renderização offscreen e gravação. 
+Passo a passo no Google Colab 
+1) Preparação do ambiente 
+Usaremos o VisPy, que cria contexto OpenGL offscreen (OSMesa) no Colab. 
+Também vamos instalar dependências e bibliotecas para salvar GIF. 
+!pip -q install vispy imageio numpy 
+ 
+# Configura o backend OSMesa para renderização offscreen 
+import os 
+os.environ['VISPY_APP_BACKEND'] = 'osmesa' 
+os.environ['PYOPENGL_PLATFORM'] = 'osmesa' 
+ 
+2) Geometria do cubo e utilitários de câmera/transformação 
+import numpy as np 
+ 
+# Vértices de um cubo unitário centrado na origem 
+def make_cube(): 
+    # 8 vértices 
+    v = np.array([ 
+        [-0.5, -0.5, -0.5], 
+        [+0.5, -0.5, -0.5], 
+        [+0.5, +0.5, -0.5], 
+        [-0.5, +0.5, -0.5], 
+        [-0.5, -0.5, +0.5], 
+        [+0.5, -0.5, +0.5], 
+        [+0.5, +0.5, +0.5], 
+        [-0.5, +0.5, +0.5], 
+    ], dtype=np.float32) 
+ 
+    # 12 triângulos (faces) 
+    faces = np.array([ 
+        [0,1,2], [0,2,3],  # Z - 
+        [4,5,6], [4,6,7],  # Z + 
+        [0,4,7], [0,7,3],  # X - 
+        [1,5,6], [1,6,2],  # X + 
+        [3,2,6], [3,6,7],  # Y + 
+        [0,1,5], [0,5,4],  # Y - 
+    ], dtype=np.uint32) 
+ 
+    # Normais por face (calculadas e atribuídas por vértice do triângulo) 
+    def face_normal(a, b, c): 
+        n = np.cross(b - a, c - a) 
+        n /= (np.linalg.norm(n) + 1e-8) 
+        return n 
+ 
+    positions = [] 
+    normals   = [] 
+    for f in faces: 
+        a, b, c = v[f[0]], v[f[1]], v[f[2]] 
+        n = face_normal(a, b, c) 
+        positions += [a, b, c] 
+        normals   += [n, n, n] 
+ 
+    return np.array(positions, dtype=np.float32), np.array(normals, dtype=np.float32) 
+ 
+# Matrizes de câmera e projeção 
+def perspective(fovy, aspect, znear, zfar): 
+    f = 1.0 / np.tan(0.5 * fovy) 
+    M = np.zeros((4,4), dtype=np.float32) 
+    M[0,0] = f / aspect 
+    M[1,1] = f 
+    M[2,2] = (zfar + znear) / (znear - zfar) 
+    M[2,3] = (2 * zfar * znear) / (znear - zfar) 
+    M[3,2] = -1.0 
+    return M 
+ 
+def look_at(eye, center, up): 
+    f = center - eye 
+    f = f / np.linalg.norm(f) 
+    u = up / np.linalg.norm(up) 
+    s = np.cross(f, u) 
+    s = s / np.linalg.norm(s) 
+    u = np.cross(s, f) 
+ 
+    M = np.eye(4, dtype=np.float32) 
+    M[0,0:3] = s 
+    M[1,0:3] = u 
+    M[2,0:3] = -f 
+    T = np.eye(4, dtype=np.float32) 
+    T[0:3, 3] = -eye 
+    return M @ T 
+ 
+def rotation_y(theta): 
+    c, s = np.cos(theta), np.sin(theta) 
+    M = np.array([[ c, 0, s, 0], 
+                  [ 0, 1, 0, 0], 
+                  [-s, 0, c, 0], 
+[ 0, 0, 0, 1]], dtype=np.float32) 
+return M 
+3) Shaders OpenGL com iluminação de Phong 
+• Vertex shader calcula posição projetada e passa normal e posição para o 
+fragment. 
+• Fragment shader implementa componentes ambiente, difusa e especular. 
+from vispy import gloo 
+vertex_shader = """ 
+#version 120 
+attribute vec3 a_position; 
+attribute vec3 a_normal; 
+uniform mat4 u_model; 
+uniform mat4 u_view; 
+uniform mat4 u_proj; 
+varying vec3 v_normal; 
+varying vec3 v_pos_world; 
+void main() 
+{ 
+vec4 pos_world = u_model * vec4(a_position, 1.0); 
+v_pos_world = pos_world.xyz; 
+// normal no espaço do mundo (assumindo sem escala não uniforme) 
+v_normal = mat3(u_model) * a_normal; 
+gl_Position = u_proj * u_view * pos_world; 
+} 
+""" 
+fragment_shader = """ 
+#version 120 
+varying vec3 v_normal; 
+varying vec3 v_pos_world; 
+uniform vec3 u_light_pos;   // posição da luz em mundo 
+uniform vec3 u_view_pos;    // posição da câmera em mundo 
+// Cores base (RGB) 
+uniform vec3 u_color_diffuse;   // Cd 
+uniform vec3 u_color_specular;  // Cs 
+uniform vec3 u_Ia;             
+ // intensidade ambiente 
+uniform vec3 u_Id;             
+uniform vec3 u_Is;             
+// Coeficientes 
+ // intensidade difusa 
+ // intensidade especular 
+uniform float u_ka;  // ambiente 
+uniform float u_kd;  // difuso 
+uniform float u_ks;  // especular 
+uniform float u_s;   // expoente especular (shininess) 
+void main() 
+{ 
+vec3 N = normalize(v_normal); 
+vec3 L = normalize(u_light_pos - v_pos_world); 
+vec3 V = normalize(u_view_pos  - v_pos_world); 
+vec3 R = reflect(-L, N); 
+// Ambiente 
+vec3 Iamb = u_ka * u_Ia * u_color_diffuse; 
+// Difusa (Lambert) 
+f
+loat diff = max(dot(N, L), 0.0); 
+vec3 Idiff = u_kd * diff * u_Id * u_color_diffuse; 
+// Especular (Phong) 
+f
+loat spec = pow(max(dot(R, V), 0.0), u_s); 
+vec3 Ispec = u_ks * spec * u_Is * u_color_specular; 
+vec3 color = Iamb + Idiff + Ispec; 
+gl_FragColor = vec4(color, 1.0); 
+} 
+""" 
+4) Renderização offscreen e geração dos quadros 
+• A cada quadro, rotacionamos o cubo, atualizamos ks e s para simular 
+material. 
+• A luz fica posicionada em coordenadas de mundo, fixas. 
+• Salvamos os frames em memória e geramos um GIF. 
+from vispy.gloo import FrameBuffer, RenderBuffer 
+from vispy import app 
+import imageio 
+# Parâmetros da animação 
+W, H = 512, 512 
+n_frames = 120 
+fps = 30 
+# Geometria 
+positions, normals = make_cube() 
+# Programa OpenGL (compila shaders) 
+program = gloo.Program(vertex_shader, fragment_shader) 
+program['a_position'] = positions 
+program['a_normal']   = normals 
+# Framebuffer offscreen 
+color_rb = RenderBuffer((H, W), format='rgba8') 
+depth_rb = RenderBuffer((H, W), format='depth24') 
+fbo = FrameBuffer(color=color_rb, depth=depth_rb) 
+fbo.activate() 
+# Matriz de câmera e projeção 
+eye    = np.array([0.0, 0.0, 3.0], dtype=np.float32) 
+center = np.array([0.0, 0.0, 0.0], dtype=np.float32) 
+up    
+ = np.array([0.0, 1.0, 0.0], dtype=np.float32) 
+view = look_at(eye, center, up) 
+proj = perspective(np.deg2rad(60.0), W / float(H), 0.1, 100.0) 
+program['u_view'] = view 
+program['u_proj'] = proj 
+# Luz e intensidades 
+light_pos = np.array([2.0, 2.0, 2.0], dtype=np.float32) 
+program['u_light_pos'] = light_pos 
+program['u_view_pos']  = eye 
+program['u_Ia'] = np.array([0.2, 0.2, 0.2], dtype=np.float32) 
+program['u_Id'] = np.array([1.0, 1.0, 1.0], dtype=np.float32) 
+program['u_Is'] = np.array([1.0, 1.0, 1.0], dtype=np.float32) 
+# Cores base do material 
+program['u_color_diffuse']  = np.array([0.2, 0.6, 0.9], dtype=np.float32)  # azul 
+program['u_color_specular'] = np.array([1.0, 1.0, 1.0], dtype=np.float32)  # branco 
+# Coeficientes iniciais 
+program['u_ka'] = 0.3 
+program['u_kd'] = 0.8 
+frames = [] 
+for i in range(n_frames): 
+# Ângulo de rotação 
+t = i / float(n_frames) 
+theta = 2.0 * np.pi * t  # uma volta por ciclo 
+# Transição de material: ks e s mudam ao longo do tempo 
+ks = 0.1 + 0.9 * t       
+# de 0.1 (fosco) até 1.0 (brilhante) 
+s  = 8.0  + 64.0 * t     # de 8 (difuso) até 72 (espelhado) 
+program['u_ks'] = float(ks) 
+program['u_s']  = float(s) 
+# Modelo rotacionado 
+model = rotation_y(theta) 
+program['u_model'] = model 
+# Limpa buffers 
+gloo.clear(color=(0.05, 0.05, 0.08, 1.0), depth=True) 
+# Desenha triângulos 
+program.draw('triangles') 
+# Lê pixels do framebuffer (flip vertical) 
+img = gloo.read_pixels((0, 0, W, H), alpha=False) 
+img = np.flipud(img) 
+frames.append(img) 
+fbo.deactivate() 
+# Salva GIF 
+imageio.mimsave('animacao_cubo_phong.gif', frames, fps=fps) 
+print("GIF gerado: animacao_cubo_phong.gif") 
+5) Verificando o resultado no Colab 
+from IPython.display import Image 
+Image(filename='animacao_cubo_phong.gif') 
+Como isso conecta com a sua aula 
+• Iluminação local: o fragment shader aplica os três componentes de Phong 
+(ambiente, difusa, especular), exatamente como você descreveu. 
+• Tonalização e percepção: a variação de u_ks (coeficiente especular) e u_s 
+(expoente) demonstra como o material “fica mais brilhante” — low s/ks = 
+aparência fosca; high s/ks = brilho concentrado. 
+• Transformações geométricas e animação: o cubo gira ao longo dos quadros; 
+o pipeline (model-view-projection) sintetiza cada frame, formando a 
+animação final. 
+• Pipeline de visualização: geometria → transformações → rasterização → 
+fragment shader → framebuffer → armazenamento dos quadros. 
+Extensões sugeridas: 
+• Variação da posição da luz ao longo do tempo (trajetória orbital), observando 
+como os highlights se movem. 
+• Inserir uma segunda fonte de luz, somando componentes Phong no 
+fragment shader. 
+• Trocar o objeto: de cubo para um icosaedro subdividido, observando 
+diferenças de suavização. 
+• Aplicar uma textura 2D no fragment shader (adicionando coordenadas UV) e 
+combinar com a componente difusa. 
+• Exportar também como MP4 com imageio-ffmpeg e comparar 
+qualidade/compressão. 

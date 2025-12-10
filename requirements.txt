@@ -1,0 +1,17 @@
+# Dependências para Animação 3D com OpenGL - Iluminação Phong
+# Instalar com: pip install -r requirements.txt
+
+# Biblioteca principal para visualização OpenGL
+vispy>=0.14.0
+
+# Processamento numérico e matrizes
+numpy>=1.24.0
+
+# Geração de GIF animado
+imageio>=2.31.0
+
+# Opcional: Para exportar como MP4
+# imageio-ffmpeg>=0.4.9
+
+# Opcional: Para análise de imagens
+# pillow>=10.0.0

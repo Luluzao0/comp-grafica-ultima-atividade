@@ -1,0 +1,68 @@
+PS C:\Users\luisg\Documents\last-activity\us4s2> C:/Users/luisg/Documents/last-activity/.venv/Scripts/python.exe filtros_frequencia.py
+Imagem carregada: (366, 319)
+
+============================================================
+FILTRO PASSA-ALTA
+============================================================
+
+============================================================
+FILTRO PASSA-BAIXA (GAUSSIANO)
+============================================================
+
+============================================================
+COMPARAÇÃO: MÉDIA vs GAUSSIANO
+============================================================
+
+============================================================
+FILTROS DE SOBEL (PASSA-ALTA)
+============================================================
+
+============================================================
+COMPRESSÃO COM DCT
+============================================================
+
+============================================================
+QUESTÕES E RESPOSTAS
+============================================================
+
+1. Compare o espectro de Fourier com e sem deslocamento. Qual facilita mais a
+   interpretação?
+   R: O espectro COM deslocamento (centralizado) facilita mais a interpretação,
+   pois coloca as baixas frequências no centro e as altas nas bordas,
+   permitindo visualizar melhor a distribuição de energia da imagem.
+
+2. O que acontece com a imagem ao aplicar o filtro passa-alta? Quais regiões
+   são destacadas?
+   R: O filtro passa-alta remove as baixas frequências (áreas uniformes) e
+   mantém as altas frequências, destacando BORDAS e DETALHES da imagem.
+   Regiões com transições bruscas de intensidade são realçadas.
+
+3. Compare os resultados do filtro de média e do filtro gaussiano. Qual
+   suaviza mais a imagem?
+   R: Ambos suavizam a imagem, mas o filtro de média tende a criar mais
+   artefatos (efeito "blocky"). O filtro gaussiano suaviza de forma mais
+   natural, preservando melhor as bordas. Com mesmo tamanho de kernel,
+   o filtro de média suaviza mais uniformemente.
+
+4. Explique por que os filtros de Sobel são considerados passa-alta.
+   R: Os filtros de Sobel são passa-alta porque detectam mudanças rápidas
+   de intensidade (bordas), que correspondem a altas frequências. Eles
+   atenuam áreas uniformes (baixas frequências) e realçam transições.
+
+5. Na compressão com DCT, o que ocorre ao zerar coeficientes de alta
+   frequência?
+   R: Ao zerar coeficientes de alta frequência, perde-se detalhes finos e
+   bordas nítidas da imagem. A imagem fica mais suavizada/borrada, mas
+   mantém a estrutura geral. Quanto mais coeficientes zerados, maior a
+   compressão mas menor a qualidade.
+
+6. Em quais aplicações práticas (além de compressão) o domínio da frequência
+   pode ser útil?
+   R: - Remoção de ruído periódico (padrões repetitivos)
+      - Análise de texturas
+      - Reconhecimento de padrões
+      - Restauração de imagens
+      - Detecção de bordas
+      - Marca d'água digital
+      - Análise de movimento em vídeos
+      - Processamento de sinais médicos (ECG, EEG)

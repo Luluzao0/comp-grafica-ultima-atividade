@@ -1,0 +1,137 @@
+PS C:\Users\luisg\Documents\last-activity\us4s1-1> cd c:\Users\luisg\Documents\last-activity\us4s1-2; C:/Users/luisg/Documents/last-activity/.venv/Scripts/python.exe processamento_imagens_manual.py
+
+Imagem Original (5x5):
+----------------------------------------
+ 100   100   100   100   100
+ 100   200   200   200   100
+ 100   200    50   200   100
+ 100   200   200   200   100
+ 100   100   100   100   100
+----------------------------------------
+
+Filtros Definidos:
+
+Filtro Laplaciano:
+----------------------------------------
+   0    -1     0
+  -1     4    -1
+   0    -1     0
+----------------------------------------
+
+Filtro Sobel X (Bordas Verticais):
+----------------------------------------
+  -1     0     1
+  -2     0     2
+  -1     0     1
+----------------------------------------
+
+Filtro Sobel Y (Bordas Horizontais):
+----------------------------------------
+  -1    -2    -1
+   0     0     0
+   1     2     1
+----------------------------------------
+
+============================================================
+TESTE DOS FILTROS
+============================================================
+
+Resultado Laplaciano (sem normalização):
+----------------------------------------
+   0     0     0     0     0
+   0   200   250   200     0
+   0   250  -600   250     0
+   0   200   250   200     0
+   0     0     0     0     0
+----------------------------------------
+
+Resultado Laplaciano (normalizado):
+----------------------------------------
+ 180   180   180   180   180
+ 180   240   255   240   180
+ 180   255     0   255   180
+ 180   240   255   240   180
+ 180   180   180   180   180
+----------------------------------------
+
+Resultado Sobel X (sem normalização):
+----------------------------------------
+   0     0     0     0     0
+   0   150     0  -150     0
+   0   100     0  -100     0
+   0   150     0  -150     0
+   0     0     0     0     0
+----------------------------------------
+
+Resultado Sobel X (normalizado):
+----------------------------------------
+ 127   127   127   127   127
+ 127   255   127     0   127
+ 127   212   127    42   127
+ 127   255   127     0   127
+ 127   127   127   127   127
+----------------------------------------
+
+Resultado Sobel Y (sem normalização):
+----------------------------------------
+   0     0     0     0     0
+   0   150   100   150     0
+   0     0     0     0     0
+   0  -150  -100  -150     0
+   0     0     0     0     0
+----------------------------------------
+
+Resultado Sobel Y (normalizado):
+----------------------------------------
+ 127   127   127   127   127
+ 127   255   212   255   127
+ 127   127   127   127   127
+ 127     0    42     0   127
+ 127   127   127   127   127
+----------------------------------------
+
+============================================================
+PROCESSAMENTO DE IMAGEM REAL
+============================================================
+
+Imagem carregada: 319x370 pixels
+
+Aplicando filtros na imagem real...
+Imagem salva em: resultado_laplaciano.pgm
+Imagem salva em: resultado_sobel_x.pgm
+Imagem salva em: resultado_sobel_y.pgm
+
+Filtros aplicados e salvos com sucesso!
+
+============================================================
+ANÁLISE DOS FILTROS
+============================================================
+
+1. FILTRO LAPLACIANO:
+   - Detecta bordas em TODAS as direções
+   - Realça regiões onde há mudança brusca de intensidade
+   - Valores positivos e negativos indicam transições claro→escuro e escuro→claro
+   - Útil para detecção de contornos gerais
+
+2. FILTRO SOBEL X (Horizontal):
+   - Detecta bordas VERTICAIS (transições da esquerda para direita)
+   - Realça linhas verticais na imagem
+   - O gradiente é calculado na direção horizontal
+
+3. FILTRO SOBEL Y (Vertical):
+   - Detecta bordas HORIZONTAIS (transições de cima para baixo)
+   - Realça linhas horizontais na imagem
+   - O gradiente é calculado na direção vertical
+
+4. COMPARAÇÃO:
+   - Laplaciano: detecta todas as bordas, mais sensível a ruído
+   - Sobel X: melhor para bordas verticais (ex: laterais de objetos)
+   - Sobel Y: melhor para bordas horizontais (ex: topo/base de objetos)
+   - Combinar Sobel X e Y dá uma detecção mais completa de bordas
+
+5. NORMALIZAÇÃO:
+   - Necessária porque a convolução pode gerar valores fora de [0, 255]
+   - Mapeia os resultados de volta para o intervalo válido de pixels
+   - Preserva a proporção relativa entre os valores
+
+   

@@ -1,0 +1,58 @@
+Atividade Prática: Processamento de Imagens sem Bibliotecas 
+Objetivo 
+Levar os alunos a compreenderem como funcionam os filtros digitais (convolução 
+e correlação) implementando-os manualmente em Python, sem recorrer a 
+bibliotecas prontas de processamento de imagens. 
+Situação-Problema 
+Imagine que você está desenvolvendo um sistema de visão computacional para 
+um robô que precisa identificar bordas de objetos em imagens capturadas por sua 
+câmera. 
+No entanto, por restrições técnicas, você não pode utilizar bibliotecas externas 
+como OpenCV ou NumPy. Sua tarefa é criar funções em Python que apliquem 
+f
+iltros de convolução diretamente sobre matrizes que representam imagens 
+em níveis de cinza. 
+Atividade no Colab 
+Passo 1 – Representação da Imagem 
+Crie uma matriz em Python que represente uma pequena imagem em níveis 
+de cinza (valores de 0 a 255). 
+Exemplo: 
+Passo 2 – Definição de um Filtro 
+Defina manualmente um filtro (máscara). 
+Exemplo: Filtro Laplaciano para detectar bordas. 
+ 
+ 
+Passo 3 – Implementação da Convolução 
+Implemente uma função que aplique o filtro sobre a imagem sem usar bibliotecas. 
+ 
+def aplicar_convolucao(imagem, filtro): 
+    altura = len(imagem) 
+    largura = len(imagem[0]) 
+    tamanho_filtro = len(filtro) 
+    offset = tamanho_filtro // 2 
+     
+    # Cria matriz de saída preenchida com zeros 
+    resultado = [[0 for _ in range(largura)] for _ in range(altura)] 
+     
+    # Percorre cada pixel da imagem 
+    for i in range(offset, altura - offset): 
+        for j in range(offset, largura - offset): 
+            soma = 0 
+            # Aplica o filtro 
+            for fi in range(tamanho_filtro): 
+                for fj in range(tamanho_filtro): 
+                    soma += imagem[i - offset + fi][j - offset + fj] * filtro[fi][fj] 
+            resultado[i][j] = soma 
+    return resultado 
+Passo 4 – Teste do Filtro 
+Desafio para os Alunos 
+1.  
+2.  
+3.  
+Implementar também o filtro de Sobel (horizontal e vertical). 
+Comparar os resultados dos diferentes filtros. 
+Explicar como cada filtro altera a percepção da imagem (bordas, 
+suavização, realce). 
+4.  
+Criar uma função que normalize os valores do resultado para o intervalo 
+[0,255]. 

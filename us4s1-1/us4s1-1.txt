@@ -1,0 +1,41 @@
+Atividade Prática: Filtros de Imagens Digitais 
+Objetivo 
+Explorar filtros digitais em imagens utilizando Python e bibliotecas como OpenCV 
+e Matplotlib. O aluno deverá carregar as imagens fornecidas nos slides e aplicar 
+diferentes filtros, analisando os resultados. 
+Preparação 
+1. Baixar as imagens dos slides (ex.: negativo, limiar, histograma, Sobel, 
+Laplaciano). 
+2. Fazer upload das imagens no Google Colab. 
+3. Instalar e importar as bibliotecas necessárias: 
+Parte 1 – Carregar e visualizar a imagem original 
+Parte 2 – Aplicar filtros básicos 
+Negativo 
+Limiarização 
+Parte 3 – Filtros por convolução 
+Filtro Laplaciano 
+Filtro Sobel 
+Parte 4 – Histograma 
+Questões 
+1. Compare a imagem original com a versão negativa. Em quais situações esse 
+f
+iltro pode ser útil? 
+2. O que acontece com a informação da imagem após aplicar o filtro de 
+limiarização? 
+3. Observe o resultado do filtro Laplaciano. Quais regiões da imagem são 
+destacadas? 
+4. Compare os filtros Sobel X e Sobel Y. Qual deles realça melhor as bordas da 
+imagem escolhida? 
+5. Analise o histograma da imagem original. Ele indica uma imagem de alto 
+contraste ou baixo contraste? Justifique. 
+6. Escolha outro filtro (ex.: Gaussiano ou Média) e aplique sobre a mesma 
+imagem. Explique o efeito obtido. 
+Observação 
+Deve-se usar as imagens dos slides anexados como entrada (ex.: a imagem do 
+negativo, limiar, histograma, Sobel, Laplaciano). 
+
+
+
+
+result: PS C:\Users\luisg\Documents\last-activity> cd c:\Users\luisg\Documents\last-activity\us4s1-1; C:/Users/luisg/Documents/last-activity/.venv/Scripts/python.exe filtros_imagens.py
+Dimensões da imagem: (319, 370, 3)

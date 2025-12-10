@@ -1,0 +1,40 @@
+Atividade Prática: Segmentação de Imagens 
+Objetivo 
+Explorar técnicas de segmentação de imagens: 
+• Detecção de bordas 
+• Filtros de Sobel e Roberts 
+• Gradiente 
+• Segmentação por similaridade 
+• Watershed 
+Preparação 
+1. Baixar as imagens dos slides (14, 19, 22, 28 e 36). 
+2. Fazer upload das imagens no Google Colab. 
+3. Instalar e importar bibliotecas: 
+Parte 1 – Detecção de Bordas 
+Parte 2 – Filtros de Sobel e Roberts 
+Parte 3 – Gradiente 
+Parte 4 – Segmentação por Similaridade (Threshold e Crescimento de Regiões) 
+(implementar crescimento de regiões com sementes e critério de similaridade) 
+Parte 5 – Watershed 
+Questões Reflexivas 
+Baseadas no Slide 14 (Sobel UD/LR) 
+1. Compare os resultados dos filtros Sobel UD e LR. Qual direção de borda cada 
+um destaca? 
+2. O que muda quando somamos os dois resultados? 
+Baseadas no Slide 19 (Similaridade – Threshold) 
+3. Por que o limiar de 170 segmenta bem a imagem sintética mas falha na imagem 
+real? 
+4. Como o histograma pode ajudar na escolha automática do limiar? 
+Baseadas no Slide 22 (Crescimento de Regiões) 
+5. Explique o impacto da variação do parâmetro s (similaridade). 
+6. O que acontece quando s é muito pequeno? E quando é muito grande? 
+Questões de Similaridade 
+7. Em quais situações a segmentação por similaridade é mais adequada que a 
+detecção de bordas? 
+8. Quais problemas podem ocorrer em imagens reais? 
+Questões de Watershed (Slide 28 – analogia da inundação) 
+9. Explique a analogia da inundação no watershed. 
+10. Por que é necessário construir barreiras entre regiões? 
+Questões de Watershed (Slide 36 – aplicação prática) 
+11. Compare a imagem original, o gradiente e o resultado do watershed. 
+12. Qual a importância dos marcadores na segmentação por watershed? 

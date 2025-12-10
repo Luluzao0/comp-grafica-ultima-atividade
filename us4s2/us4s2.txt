@@ -1,0 +1,45 @@
+Atividade Prática: Filtros no Domínio da Frequência 
+Objetivo 
+Explorar a Transformada de Fourier e filtros no domínio da frequência em imagens 
+digitais, aplicando conceitos vistos em aula. 
+Preparação 
+1. Baixar as imagens dos slides (17, 19, 23–27, 29 e 30). 
+2. Fazer upload das imagens no Google Colab. 
+3. Instalar e importar as bibliotecas necessárias: 
+Parte 1 – Transformada Discreta de Fourier (Slide 17) 
+Parte 2 – Deslocamento do centro da DFT (Slide 19) 
+ 
+ 
+Parte 3 – Filtros no domínio da frequência (Slides 23–27) 
+Filtro passa-alta (Laplaciano) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Filtro passa-baixa (Gaussiano) 
+ 
+ 
+ 
+Parte 4 – Outros usos do domínio da frequência (Slides 29 e 30) 
+Compressão com DCT (Discrete Cosine Transform) 
+ 
+ 
+ 
+ 
+Questões: 
+1. Compare o espectro de Fourier com e sem deslocamento. Qual facilita mais a 
+interpretação? 
+2. O que acontece com a imagem ao aplicar o filtro passa-alta? Quais regiões são 
+destacadas? 
+3. Compare os resultados do filtro de média e do filtro gaussiano. Qual suaviza 
+mais a imagem? 
+4. Explique por que os filtros de Sobel são considerados passa-alta. 
+5. Na compressão com DCT, o que ocorre ao zerar coeficientes de alta 
+frequência? 
+6. Em quais aplicações práticas (além de compressão) o domínio da frequência 
+pode ser útil? 

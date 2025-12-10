@@ -1,0 +1,111 @@
+PS C:\Users\luisg\Documents\last-activity\us4s2> cd c:\Users\luisg\Documents\last-activity\us4s3; C:/Users/luisg/Documents/last-activity/.venv/Scripts/python.exe segmentacao_imagens.py
+Imagem carregada: (270, 247, 3)
+
+============================================================
+PARTE 1 - DETECÇÃO DE BORDAS
+============================================================
+
+============================================================
+PARTE 2 - FILTROS DE SOBEL E ROBERTS
+============================================================
+
+============================================================
+PARTE 3 - GRADIENTE
+============================================================
+
+============================================================
+PARTE 4 - SEGMENTAÇÃO POR SIMILARIDADE
+============================================================
+
+============================================================
+PARTE 5 - WATERSHED
+============================================================
+
+============================================================
+QUESTÕES REFLEXIVAS
+============================================================
+
+BASEADAS NO SLIDE 14 (SOBEL UD/LR):
+
+1. Compare os resultados dos filtros Sobel UD e LR. Qual direção de borda cada
+   um destaca?
+   R: Sobel UD (Up-Down) detecta bordas HORIZONTAIS (transições verticais).
+   Sobel LR (Left-Right) detecta bordas VERTICAIS (transições horizontais).
+   Cada filtro é sensível a bordas perpendiculares à sua direção de aplicação.
+
+2. O que muda quando somamos os dois resultados?
+   R: A soma combina as detecções de bordas em ambas as direções, resultando
+   em uma imagem que mostra TODAS as bordas da imagem, independente da
+   orientação. A magnitude combinada fornece uma detecção mais completa.
+
+BASEADAS NO SLIDE 19 (SIMILARIDADE – THRESHOLD):
+
+3. Por que o limiar de 170 segmenta bem a imagem sintética mas falha na imagem
+   real?
+   R: Imagens sintéticas têm valores de intensidade bem definidos e separados,
+   facilitando a escolha de um limiar fixo. Imagens reais têm variações de
+   iluminação, ruído e gradientes suaves que tornam a limiarização simples
+   inadequada.
+
+4. Como o histograma pode ajudar na escolha automática do limiar?
+   R: O histograma mostra a distribuição de intensidades. Um bom limiar
+   geralmente está no "vale" entre dois picos (bimodal). Métodos como Otsu
+   encontram automaticamente esse ponto de separação ótimo.
+
+BASEADAS NO SLIDE 22 (CRESCIMENTO DE REGIÕES):
+
+5. Explique o impacto da variação do parâmetro s (similaridade).
+   R: O parâmetro s define a tolerância para incluir pixels na região:
+   - s pequeno: critério rigoroso, regiões menores e mais homogêneas
+   - s grande: critério relaxado, regiões maiores e mais heterogêneas
+
+6. O que acontece quando s é muito pequeno? E quando é muito grande?
+   R: s muito pequeno: a região cresce pouco, podendo não capturar todo o
+   objeto de interesse (sub-segmentação).
+   s muito grande: a região pode "vazar" para áreas vizinhas de intensidade
+   diferente (super-segmentação), unindo objetos distintos.
+
+QUESTÕES DE SIMILARIDADE:
+
+7. Em quais situações a segmentação por similaridade é mais adequada que a
+   detecção de bordas?
+   R: - Quando os objetos têm intensidade uniforme bem definida
+      - Quando as bordas são fracas ou descontínuas
+      - Quando há interesse em regiões internas, não apenas contornos
+      - Em imagens médicas com regiões homogêneas (órgãos, tumores)
+
+8. Quais problemas podem ocorrer em imagens reais?
+   R: - Variação de iluminação dificulta a escolha do limiar
+      - Ruído causa segmentação irregular
+      - Sombras são confundidas com objetos
+      - Objetos com textura complexa são mal segmentados
+      - Bordas suaves causam "vazamento" no crescimento de regiões
+
+QUESTÕES DE WATERSHED (SLIDE 28 – ANALOGIA DA INUNDAÇÃO):
+
+9. Explique a analogia da inundação no watershed.
+   R: Imagine a imagem como um relevo topográfico onde a intensidade representa
+   altitude. A "água" começa a subir de pontos mínimos (marcadores), inundando
+   os "vales". Quando águas de diferentes fontes se encontram, construímos
+   "barreiras" (bordas de segmentação) para separar as "bacias hidrográficas".
+
+10. Por que é necessário construir barreiras entre regiões?
+    R: As barreiras impedem que regiões de diferentes objetos se misturem
+    durante a "inundação". Sem elas, toda a imagem seria uma única região.
+    As barreiras definem os limites entre os objetos segmentados.
+
+QUESTÕES DE WATERSHED (SLIDE 36 – APLICAÇÃO PRÁTICA):
+
+11. Compare a imagem original, o gradiente e o resultado do watershed.
+    R: - Original: mostra os objetos com suas intensidades e texturas
+       - Gradiente: destaca as bordas (transições), "relevo" para watershed
+       - Resultado: mostra os objetos separados por linhas de segmentação,
+         cada região identificada como um objeto distinto
+
+12. Qual a importância dos marcadores na segmentação por watershed?
+    R: Os marcadores definem os pontos de início da "inundação" e evitam
+    super-segmentação. Sem marcadores adequados, cada mínimo local geraria
+    uma região separada, fragmentando objetos em muitas partes. Marcadores
+    bem posicionados garantem uma segmentação coerente com os objetos reais.
+
+PS C:\Users\luisg\Documents\last-activity\us4s3> 
